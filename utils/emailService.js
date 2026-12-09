@@ -88,7 +88,7 @@ export const sendPasswordResetOTP = async (email, name, otp) => {
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="vertical-align: middle;">
-                          <img src="https://doflow.academy/logo.png" alt="DoFlow" width="132" style="display: block; width: 132px; max-width: 132px; height: auto; border: 0; outline: none; text-decoration: none;">
+                          <img src="https://vignan.blr1.digitaloceanspaces.com/logo.png" alt="DoFlow" width="132" style="display: block; width: 132px; max-width: 132px; height: auto; border: 0; outline: none; text-decoration: none;">
                         </td>
                         <td align="right" style="vertical-align: middle; color: #697386; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">Account Security</td>
                       </tr>
