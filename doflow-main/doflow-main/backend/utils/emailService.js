@@ -90,13 +90,13 @@ export const sendPasswordResetOTP = async (email, name, otp) => {
             <td align="center" style="padding: 40px 16px;">
               <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 600px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden;">
                 <tr>
-                  <td style="padding: 24px 40px; background-color: #171a21;">
+                  <td style="padding: 24px 40px; background-color: #ffffff; border-bottom: 1px solid #eceff3;">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="vertical-align: middle;">
                           <img src="cid:doflow-logo" alt="DoFlow" width="132" style="display: block; width: 132px; max-width: 132px; height: auto; border: 0; outline: none; text-decoration: none;">
                         </td>
-                        <td align="right" style="vertical-align: middle; color: #c8ccd6; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">Account Security</td>
+                        <td align="right" style="vertical-align: middle; color: #697386; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">Account Security</td>
                       </tr>
                     </table>
                   </td>
@@ -113,8 +113,8 @@ export const sendPasswordResetOTP = async (email, name, otp) => {
                       <tr>
                         <td align="center" style="padding: 22px 16px; background-color: #fffaf7; border: 1px solid #f0d7c9; border-radius: 8px;">
                           <p style="margin: 0 0 8px 0; color: #7d6f68; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;">Your verification code</p>
-                          <p style="margin: 0; color: #d95d32; font-size: 36px; line-height: 44px; font-weight: 700; letter-spacing: 10px; font-family: 'Courier New', monospace;">${otp}</p>
-                          <p style="margin: 8px 0 0 0; color: #9a7770; font-size: 13px;">Expires in 10 minutes</p>
+                          <p style="margin: 0; color: #d95d32; font-size: 40px; line-height: 48px; font-weight: 800; letter-spacing: 12px; font-family: Arial, Helvetica, sans-serif; user-select: text; -webkit-user-select: text;">${otp}</p>
+                          <p style="margin: 8px 0 0 0; color: #8a919d; font-size: 13px;">Expires in 10 minutes · Select the code to copy</p>
                         </td>
                       </tr>
                     </table>
@@ -218,7 +218,7 @@ export const sendRegistrationOTP = async (email, name, otp) => {
                       <tr>
                         <td style="background-color: #fef8f5; border: 2px solid #f3a45c; border-radius: 8px; padding: 32px; text-align: center;">
                           <p style="margin: 0 0 8px 0; font-size: 13px; font-weight: 500; color: #8896ab; text-transform: uppercase; letter-spacing: 0.5px;">Verification Code</p>
-                          <p style="margin: 0 0 8px 0; font-size: 42px; font-weight: 700; color: #e06438; letter-spacing: 12px; font-family: 'Courier New', monospace;">${otp}</p>
+                          <p style="margin: 0; color: #e06438; font-size: 42px; font-weight: 700; letter-spacing: 12px; font-family: 'Courier New', monospace;">${otp}</p>
                           <p style="margin: 0; font-size: 13px; color: #8896ab;">Expires in 10 minutes</p>
                         </td>
                       </tr>
