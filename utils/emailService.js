@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { fileURLToPath } from 'node:url';
 
 let transporter = null;
 
@@ -59,104 +60,96 @@ export const sendPasswordResetOTP = async (email, name, otp) => {
     return { success: false, message: 'Email service not configured' };
   }
 
+  const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, '');
+  const logoPath = fileURLToPath(new URL('../../public/logo.png', import.meta.url));
   const mailOptions = {
-    ...buildBaseMailOptions(email, 'Password Reset Verification Code'),
+    ...buildBaseMailOptions(email, 'Your DoFlow password reset code'),
+    headers: {
+      'X-Mailer': 'DoFlow Account Security',
+      'Precedence': 'transactional',
+    },
+    attachments: [
+      {
+        filename: 'doflow-logo.png',
+        path: logoPath,
+        cid: 'doflow-logo',
+      },
+    ],
+    text: `Hello ${name},\n\nWe received a request to reset your DoFlow password. Your verification code is ${otp}. It expires in 10 minutes.\n\nIf you did not make this request, you can safely ignore this email. Do not share this code with anyone.\n\nReset password: ${frontendUrl}/#/forgot-password\n\nDoFlow Academy`,
     html: `
       <!DOCTYPE html>
       <html lang="en">
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Password Reset Verification</title>
+        <title>Reset your DoFlow password</title>
       </head>
-      <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f5f7fa; line-height: 1.6;">
-        <!-- Email Container -->
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f5f7fa; padding: 40px 20px;">
+      <body style="margin: 0; padding: 0; background-color: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f3f4f6;">
           <tr>
-            <td align="center">
-              <!-- Main Card -->
-              <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width: 600px; width: 100%; background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07); overflow: hidden;">
-                
-                <!-- Header Section -->
+            <td align="center" style="padding: 40px 16px;">
+              <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 600px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden;">
                 <tr>
-                  <td style="background: linear-gradient(135deg, #e06438 0%, #f3a45c 100%); padding: 48px 40px; text-align: center;">
-                    <h1 style="margin: 0; font-size: 28px; font-weight: 600; color: #ffffff; letter-spacing: -0.5px;">DoFlow</h1>
-                    <p style="margin: 12px 0 0 0; font-size: 15px; color: rgba(255, 255, 255, 0.9); font-weight: 400;">Professional Learning Platform</p>
-                  </td>
-                </tr>
-
-                <!-- Content Section -->
-                <tr>
-                  <td style="padding: 48px 40px;">
-                    <h2 style="margin: 0 0 12px 0; font-size: 24px; font-weight: 600; color: #1a1f36; line-height: 1.3;">Password Reset Request</h2>
-                    <p style="margin: 0 0 24px 0; font-size: 15px; color: #697386; line-height: 1.6;">Hello ${name},</p>
-                    <p style="margin: 0 0 32px 0; font-size: 15px; color: #697386; line-height: 1.6;">We received a request to reset your password. Please use the verification code below to proceed with resetting your password:</p>
-                    
-                    <!-- OTP Box -->
-                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin: 0 0 32px 0;">
+                  <td style="padding: 28px 48px; border-bottom: 1px solid #eceff3;">
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                       <tr>
-                        <td style="background-color: #fef8f5; border: 2px solid #f3a45c; border-radius: 8px; padding: 32px; text-align: center;">
-                          <p style="margin: 0 0 12px 0; font-size: 13px; font-weight: 500; color: #8896ab; text-transform: uppercase; letter-spacing: 0.5px;">Verification Code</p>
-                          <p style="margin: 0 0 12px 0; font-size: 42px; font-weight: 700; color: #e06438; letter-spacing: 12px; font-family: 'Courier New', monospace;">${otp}</p>
-                          <p style="margin: 0; font-size: 13px; color: #8896ab;">Expires in 10 minutes</p>
-                        </td>
-                      </tr>
-                    </table>
-
-                    <!-- Security Notice -->
-                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin: 0 0 24px 0;">
-                      <tr>
-                        <td style="background-color: #fef5f5; border-left: 4px solid #e63946; border-radius: 6px; padding: 20px 20px 20px 24px;">
-                          <p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #c53030;">Security Alert</p>
-                          <p style="margin: 0; font-size: 14px; color: #5a2626; line-height: 1.5;">If you did not request a password reset, please secure your account immediately and contact our support team.</p>
-                        </td>
-                      </tr>
-                    </table>
-
-                    <!-- Important Notice -->
-                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin: 0 0 32px 0;">
-                      <tr>
-                        <td style="background-color: #fef8f5; border-left: 4px solid #e06438; border-radius: 6px; padding: 20px 20px 20px 24px;">
-                          <p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #1a1f36;">Keep This Secure</p>
-                          <p style="margin: 0; font-size: 14px; color: #4e5d78; line-height: 1.5;">Never share this code with anyone. DoFlow staff will never ask for your verification code.</p>
-                        </td>
-                      </tr>
-                    </table>
-
-                    <!-- CTA Buttons -->
-                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin: 0 0 32px 0;">
-                      <tr>
-                        <td align="center">
-                          <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}/#/forgot-password" style="display: inline-block; padding: 14px 32px; background: linear-gradient(135deg, #e06438 0%, #f3a45c 100%); color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px; box-shadow: 0 2px 4px rgba(224, 100, 56, 0.3);">Reset Password</a>
-                        </td>
-                      </tr>
-                    </table>
-
-                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
-                      <tr>
-                        <td align="center">
-                          <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}/#/help" style="display: inline-block; color: #e06438; text-decoration: none; font-size: 14px; font-weight: 500;">Need Help? Contact Support</a>
+                        <td style="height: 44px; vertical-align: middle;">
+                          <img src="cid:doflow-logo" alt="DoFlow" width="160" style="display: block; width: 160px; max-width: 160px; height: auto; border: 0; outline: none; text-decoration: none;">
                         </td>
                       </tr>
                     </table>
                   </td>
                 </tr>
 
-                <!-- Footer Section -->
                 <tr>
-                  <td style="background-color: #fef8f5; padding: 32px 40px; border-top: 1px solid #e3e8ef;">
-                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                  <td style="padding: 44px 48px 36px 48px;">
+                    <p style="margin: 0 0 10px 0; color: #6b7280; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">Account security</p>
+                    <h1 style="margin: 0 0 16px 0; color: #202938; font-size: 24px; line-height: 32px; font-weight: 700;">Reset your password</h1>
+                    <p style="margin: 0 0 24px 0; color: #4b5563; font-size: 15px; line-height: 24px;">Hello ${name},</p>
+                    <p style="margin: 0 0 28px 0; color: #4b5563; font-size: 15px; line-height: 24px;">We received a request to reset the password for your DoFlow account. Enter the verification code below to continue.</p>
+
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin: 0 0 28px 0;">
                       <tr>
-                        <td align="center">
-                          <p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #1a1f36;">DoFlow Academy</p>
-                          <p style="margin: 0 0 16px 0; font-size: 13px; color: #8896ab;">Professional Online Learning Platform</p>
-                          <p style="margin: 0 0 12px 0; font-size: 13px; color: #8896ab;">
-                            <a href="mailto:support@doflow.academy" style="color: #e06438; text-decoration: none;">support@doflow.academy</a>
-                          </p>
-                          <p style="margin: 0; font-size: 12px; color: #adb5c4;">© ${new Date().getFullYear()} DoFlow Academy. All rights reserved.</p>
+                        <td align="center" style="padding: 24px 16px; background-color: #fafafa; border: 1px solid #e5e7eb; border-radius: 8px;">
+                          <p style="margin: 0 0 10px 0; color: #6b7280; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;">Verification code</p>
+                          <p style="margin: 0; color: #d95d32; font-size: 34px; line-height: 42px; font-weight: 700; letter-spacing: 8px; font-family: 'Courier New', monospace;">${otp}</p>
+                          <p style="margin: 10px 0 0 0; color: #8a919d; font-size: 13px;">This code expires in 10 minutes</p>
                         </td>
                       </tr>
                     </table>
+
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 0 0 28px 0;">
+                      <tr>
+                        <td align="center" style="border-radius: 6px; background-color: #e06438;">
+                          <a href="${frontendUrl}/#/forgot-password" style="display: inline-block; padding: 13px 24px; color: #ffffff; font-size: 14px; font-weight: 700; line-height: 20px; text-decoration: none;">Continue password reset</a>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top: 1px solid #eceff3;">
+                      <tr>
+                        <td style="padding-top: 20px;">
+                          <p style="margin: 0 0 8px 0; color: #374151; font-size: 13px; font-weight: 600;">Didn't request this?</p>
+                          <p style="margin: 0; color: #6b7280; font-size: 13px; line-height: 21px;">You can safely ignore this email. Never share this code or your password with anyone. DoFlow support will never ask you for it.</p>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td style="padding: 24px 48px; background-color: #fafafa; border-top: 1px solid #eceff3;">
+                    <p style="margin: 0 0 6px 0; color: #4b5563; font-size: 13px; font-weight: 600;">DoFlow Academy</p>
+                    <p style="margin: 0 0 12px 0; color: #8a919d; font-size: 12px;">Professional learning for in-demand skills</p>
+                    <p style="margin: 0; color: #9ca3af; font-size: 12px;">© ${new Date().getFullYear()} DoFlow Academy. This is an automated account email.</p>
+                  </td>
+                </tr>
+              </table>
+
+              <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width: 100%; max-width: 600px;">
+                <tr>
+                  <td align="center" style="padding-top: 20px;">
+                    <a href="${frontendUrl}/#/help" style="color: #8a919d; font-size: 12px; text-decoration: underline;">Contact support</a>
                   </td>
                 </tr>
               </table>
@@ -165,7 +158,7 @@ export const sendPasswordResetOTP = async (email, name, otp) => {
         </table>
       </body>
       </html>
-    `
+    `,
   };
 
   try {
