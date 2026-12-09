@@ -1,5 +1,4 @@
 import nodemailer from 'nodemailer';
-import { fileURLToPath } from 'node:url';
 
 let transporter = null;
 
@@ -31,6 +30,9 @@ const getTransporter = () => {
     tls: {
       rejectUnauthorized: false
     },
+    connectionTimeout: 15000,
+    greetingTimeout: 10000,
+    socketTimeout: 20000,
     pool: true,
     maxConnections: 5,
     maxMessages: 100,
@@ -61,20 +63,12 @@ export const sendPasswordResetOTP = async (email, name, otp) => {
   }
 
   const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, '');
-  const logoPath = fileURLToPath(new URL('../../public/logo.png', import.meta.url));
   const mailOptions = {
     ...buildBaseMailOptions(email, 'Your DoFlow password reset code'),
     headers: {
       'X-Mailer': 'DoFlow Account Security',
       'Precedence': 'transactional',
     },
-    attachments: [
-      {
-        filename: 'doflow-logo.png',
-        path: logoPath,
-        cid: 'doflow-logo',
-      },
-    ],
     text: `Hello ${name},\n\nWe received a request to reset your DoFlow password. Your verification code is ${otp}. It expires in 10 minutes.\n\nIf you did not make this request, you can safely ignore this email. Do not share this code with anyone.\n\nReset password: ${frontendUrl}/#/forgot-password\n\nDoFlow Academy`,
     html: `
       <!DOCTYPE html>
@@ -94,7 +88,7 @@ export const sendPasswordResetOTP = async (email, name, otp) => {
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="vertical-align: middle;">
-                          <img src="cid:doflow-logo" alt="DoFlow" width="132" style="display: block; width: 132px; max-width: 132px; height: auto; border: 0; outline: none; text-decoration: none;">
+                          <img src="https://doflow.academy/logo.png" alt="DoFlow" width="132" style="display: block; width: 132px; max-width: 132px; height: auto; border: 0; outline: none; text-decoration: none;">
                         </td>
                         <td align="right" style="vertical-align: middle; color: #697386; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">Account Security</td>
                       </tr>
@@ -163,8 +157,9 @@ export const sendPasswordResetOTP = async (email, name, otp) => {
   };
 
   try {
+    const startedAt = Date.now();
     await t.sendMail(mailOptions);
-    console.log(`✅ Password reset OTP sent to: ${email}`);
+    console.log(`✅ Password reset OTP sent to: ${email} (${Date.now() - startedAt}ms)`);
     return { success: true, message: 'Password reset OTP sent successfully' };
   } catch (error) {
     console.error('❌ Error sending password reset OTP:', error);
