@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { fileURLToPath } from 'node:url';
 
 let transporter = null;
 
@@ -63,6 +64,7 @@ export const sendPasswordResetOTP = async (email, name, otp) => {
   }
 
   const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, '');
+  const logoPath = fileURLToPath(new URL('../public/doflow-logo.png', import.meta.url));
   const mailOptions = {
     ...buildBaseMailOptions(email, 'Your DoFlow password reset code'),
     headers: {
@@ -88,7 +90,7 @@ export const sendPasswordResetOTP = async (email, name, otp) => {
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="vertical-align: middle;">
-                          <img src="https://vignan.blr1.digitaloceanspaces.com/logo.png" alt="DoFlow" width="132" style="display: block; width: 132px; max-width: 132px; height: auto; border: 0; outline: none; text-decoration: none;">
+                          <img src="cid:doflow_logo" alt="DoFlow" width="132" style="display: block; width: 132px; max-width: 132px; height: auto; border: 0; outline: none; text-decoration: none;">
                         </td>
                         <td align="right" style="vertical-align: middle; color: #697386; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;">Account Security</td>
                       </tr>
@@ -154,6 +156,13 @@ export const sendPasswordResetOTP = async (email, name, otp) => {
       </body>
       </html>
     `,
+    attachments: [
+      {
+        filename: 'doflow-logo.png',
+        path: logoPath,
+        cid: 'doflow_logo',
+      },
+    ],
   };
 
   try {
